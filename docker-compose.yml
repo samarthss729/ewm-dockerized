@@ -1,0 +1,53 @@
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: ewm_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: Vbh*132651
+      MYSQL_DATABASE: ewm
+      MYSQL_USER: ewm_user
+      MYSQL_PASSWORD: ewm_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - ewm_network
+
+  # Node.js Backend
+  backend:
+    build: .
+    container_name: ewm_backend
+    ports:
+      - "9000:9000"
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=mysql
+      - DB_USER=root
+      - DB_PASSWORD=Vbh*132651
+      - DB_NAME=ewm
+    depends_on:
+      - mysql
+    networks:
+      - ewm_network
+
+  # React Frontend
+  frontend:
+    build: ./ewm_fe
+    container_name: ewm_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:9000
+    depends_on:
+      - backend
+    networks:
+      - ewm_network
+
+volumes:
+  mysql_data:
+
+networks:
+  ewm_network:
+    driver: bridge
